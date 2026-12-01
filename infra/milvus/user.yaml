@@ -1,0 +1,16 @@
+# Extra config to override default milvus.yaml
+#
+# One sealed segment => one HNSW graph, like the other databases (Qdrant runs with
+# default_segment_number=1). Otherwise Milvus seals a growing segment when:
+#  - it reaches sealProportion * maxSize (0.12 * 1024 MB ~ 123 MB): SIFT-1M -> 5 segments
+#  - the WAL node's growing data passes growingSegmentBytesHwmThreshold of memory
+#    (0.2 * 2 GB ~ 410 MB = 810k SIFT rows): SIFT-1M -> 2 segments. This one is left at
+#    its default: raising it to 0.4 OOM-kills Milvus at 2 GB, and manual compaction
+#    does not merge the two (the planner finds no candidates).
+# Each segment gets its own HNSW graph, all searched at the same ef, which raises
+# both recall and per-query cost relative to a single graph.
+dataCoord:
+  segment:
+    maxSize: 4096            # MB
+    sealProportion: 1.0
+    maxBinlogFileNumber: 256

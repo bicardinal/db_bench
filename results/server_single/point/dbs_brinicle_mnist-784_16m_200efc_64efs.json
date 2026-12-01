@@ -1,0 +1,59 @@
+{
+    "database": "brinicle",
+    "dataset": "mnist-784",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "build_latency": 17.844921195999632,
+    "build_mem_peak_mb": 407.76171875,
+    "environment": {
+        "container": "brinicle_container",
+        "image": "brinicle-server:bench",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 2048.0,
+        "cpuset": null
+    },
+    "engine_info": {},
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 17.844921195999632,
+        "search_avg_latency": 0.0005277079779996347,
+        "search_p50_latency": 0.0005378568996093236,
+        "search_p95_latency": 0.0007419151747490104,
+        "search_p99_latency": 0.0008432274739134302,
+        "qps": 2008.6469440305518,
+        "search_wall_time": 5.546014952900805,
+        "recall@10": 0.99817,
+        "build_mem_peak_mb": 407.76171875,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 407.76171875,
+            "working_set_peak_mb": 228.3125,
+            "anon_peak_mb": 17.0078125,
+            "file_peak_mb": 378.96875,
+            "active_file_peak_mb": 199.51953125,
+            "inactive_file_peak_mb": 179.453125,
+            "kernel_peak_mb": 13.00390625,
+            "slab_peak_mb": 11.657585144042969
+        },
+        "search_mem_peak_mb_avg": 212.50234375,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 212.50234375,
+            "working_set_peak_mb": 212.4984375,
+            "anon_peak_mb": 9.4796875,
+            "file_peak_mb": 191.83203125,
+            "active_file_peak_mb": 191.828125,
+            "inactive_file_peak_mb": 0.00390625,
+            "kernel_peak_mb": 7.176953125,
+            "slab_peak_mb": 6.13031005859375
+        }
+    }
+}

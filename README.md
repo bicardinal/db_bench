@@ -8,6 +8,29 @@ A benchmarking suite for evaluating vector databases and search engines on stand
 pip install -r requirements.txt
 ```
 
+## Project Layout
+
+```
+benchmarks/
+  server_single.py    client-server DBs, one query per request      -> results/server_single/{point,curve,delete}/
+  server_batch.py     client-server DBs, batched + concurrent        -> results/server_batch[_delete]/
+  inproc_single.py    in-process engines, one query per call (taskset to 1 core) -> results/inproc_single/
+  inproc_batch.py     in-process engines, batched, multi-threaded    -> results/inproc_batch/
+  experimental/       insert-after-build and scratch experiments (not part of the published results)
+common/
+  datasets.py         dataset download/loading, query selection, recall@K (shared by every benchmark)
+  runtime.py          container limits/image capture, memory monitor, exact ground truth for --delete, Qdrant index wait
+  brinicle_client.py  client for the brinicle server (wraps brinicle's own Client)
+  memory_inspect.py   cgroup v2 container memory monitor
+infra/                docker-compose.yml (all DBs, shared limits) + db.sh (up/down/info); volumes/ is git-ignored
+tools/plots.py        recall-latency and memory plots -> plots/
+results/legacy_summaries/  hand-collected text summaries from earlier runs
+data/                 ann-benchmarks HDF5 files (git-ignored)
+```
+
+All commands are run from the repository root (`python -m benchmarks.<name> ...`).
+All benchmarks use the same query subset, the same K=10 and the same recall definition (`common/datasets.py`).
+
 ## Available Datasets
 
 The benchmark suite supports the following datasets from [ann-benchmarks.com](http://ann-benchmarks.com):
@@ -17,11 +40,11 @@ The benchmark suite supports the following datasets from [ann-benchmarks.com](ht
 - `mnist-784`: MNIST digits (784 dimensions, 60K vectors)
 - `gist-960`: GIST descriptors (960 dimensions, 1M vectors)
 
-Datasets are automatically downloaded to `benchmark/data/` if not present.
+Datasets are automatically downloaded to `data/` if not present.
 
 ## Benchmarks
 
-### 1. Database Benchmark (`benchmark/main.py`)
+### 1. Database Benchmark (`benchmarks/server_single.py`)
 
 Tests vector databases with client-server architecture.
 
@@ -33,7 +56,7 @@ Tests vector databases with client-server architecture.
 - LanceDB
 - brinicle
 
-### 2. Embedding Engine Benchmark (`benchmark/embed_bench.py`)
+### 2. Embedding Engine Benchmark (`benchmarks/inproc_single.py`)
 
 Tests in-process vector search libraries.
 
@@ -41,47 +64,56 @@ Tests in-process vector search libraries.
 - FAISS
 - HNSWLib
 
+### 3. Batched / concurrent benchmarks
+
+```bash
+# in-process, 512 queries per call, 2 search threads, 2 build threads
+python -m benchmarks.inproc_batch --engine brinicle --dataset sift-128 --batch-size 512 --search-threads 2 --build-threads 2
+
+# client-server, 64 queries per request, 4 concurrent clients
+python -m benchmarks.server_batch --db qdrant --dataset sift-128 --batch-size 64 --concurrency 4
+```
+
+`inproc_batch` QPS is queries / wall time over the whole search loop; latency percentiles are per call (per batch when batch size > 1).
+
 ## Database Setup
 
-Before running benchmarks, start the corresponding database server:
+Every server runs from `infra/docker-compose.yml` with the **same CPU/memory limits** and pinned images
+(brinicle, Qdrant v1.18.2, Chroma 1.5.9, Weaviate 1.40.8, Milvus v2.6.27 standalone with embedded etcd).
+Run one database at a time:
 
-### Qdrant
 ```bash
-docker run --rm --name qdrant_bench -p 6333:6333 qdrant/qdrant
-```
-
-### ChromaDB
-```bash
-docker run --rm --name chroma_bench -v ./chroma-data:/data -p 8000:8000 chromadb/chroma
+CPUS=2 MEM=2g bash infra/db.sh up qdrant     # wipes infra/volumes/qdrant, stops other DBs
+python -m benchmarks.server_single --db qdrant --dataset sift-128
+bash infra/db.sh down
 ```
 
-### Weaviate
-Refer to https://github.com/weaviate/weaviate README.md file to get the docker-compose content and store it in a docker-compose.yml file.
-Then, run this:
-```bash
-docker-compose up -d
-```
-Or, you could run this(specifically, for version 1.32.2):
-```bash
-docker run --rm --name weaviate_bench -p 8080:8080 -p 50051:50051 cr.weaviate.io/semitechnologies/weaviate:1.32.2
-```
+`<db>` is one of `brinicle | qdrant | chroma | weaviate | milvus`. brinicle runs the official image
+`ghcr.io/bicardinal/brinicle:latest` (`PULL=1 bash infra/db.sh up brinicle` fetches the newest; set
+`BRINICLE_IMAGE` to test a local build). Containers use host networking, so there is no
+Docker NAT in the request path, and it works with VPN firewalls that drop Docker bridge traffic.
+Each result JSON records the container image and limits under `environment`.
 
-### Milvus
-```bash
-curl -sfL https://raw.githubusercontent.com/milvus-io/milvus/master/scripts/standalone_embed.sh -o standalone_embed.sh
-bash standalone_embed.sh start
-```
-To apply limitations, open the standalone_embed.sh file and add options to the docker.
+## Fairness Settings
 
-### brinicle
-```bash
-git clone https://github.com/bicardinal/brinicle.git
-cd brinicle
-bash build.sh
-make docker-build
-make docker-run
-```
-To apply limitations, open the Makefile file and add options under the docker-run command.
+- **Same graph parameters everywhere:** M, ef_construction and ef_search are passed to every engine
+  (Weaviate `maxConnections`/`efConstruction`/`ef`; Chroma `configuration.hnsw`; Milvus `M`/`efConstruction`/`ef`).
+- **Build time includes indexing:** Qdrant waits until every point is in an HNSW index (green, indexed = points);
+  Milvus does `flush` → `create_index` → wait for index build → `load`; brinicle `finalize()` and Weaviate
+  (`ASYNC_INDEXING=false`) index synchronously.
+- **One graph per engine:** Qdrant uses `default_segment_number=1` (`--qdrant-segments`), and Milvus flushes before
+  indexing. Segment counts are saved in `engine_info`.
+- **Lean responses:** Qdrant uses gRPC with no payload; Chroma returns only distances.
+- **Batch mode:** Weaviate has no multi-query API, so each batch is spread over `--weaviate-inner-concurrency`
+  parallel queries. Set it, and brinicle's `--brinicle-njobs`, to the container's CPU count.
+- **Delete scenario (`--delete`):** ground truth is recomputed exactly over the remaining 90%, and Milvus searches
+  with `Strong` consistency so deletes are visible.
+- **LanceDB:** it has no plain HNSW index. It runs IVF_HNSW_SQ with one partition (a single HNSW graph over
+  8-bit codes), embedded rather than as a server. Report it separately.
+- **Memory:** `*_mem_peak_mb` is raw cgroup `memory.current`, which includes page cache and is capped at the limit.
+  Compare `anon_peak_mb` and `working_set_peak_mb` in `*_mem_report_mb*`.
+- **In-process (`inproc_single`, run under `taskset -c N`):** every engine builds with 1 thread and receives numpy
+  queries.
 
 ## Running Benchmarks
 
@@ -89,7 +121,7 @@ To apply limitations, open the Makefile file and add options under the docker-ru
 
 **Database Benchmark:**
 ```bash
-python -m benchmark.main --db qdrant --dataset sift-128
+python -m benchmarks.server_single --db qdrant --dataset sift-128
 ```
 
 **Engine Benchmark:**
@@ -97,7 +129,7 @@ python -m benchmark.main --db qdrant --dataset sift-128
 cpupower -c 2 frequency-set -g performance
 ```
 ```bash
-taskset -c 2 python -m benchmark.embed_bench --engine faiss --dataset mnist-784
+taskset -c 2 python -m benchmarks.inproc_single --engine faiss --dataset mnist-784
 
 ```
 
@@ -117,7 +149,7 @@ Then:
 cpupower -c 2 frequency-set -g performance
 ```
 ```bash
-taskset -c 2 python -m benchmark.embed_bench --engine brinicle --dataset mnist-784
+taskset -c 2 python -m benchmarks.inproc_single --engine brinicle --dataset mnist-784
 ```
 
 ### Parameters
@@ -138,43 +170,23 @@ taskset -c 2 python -m benchmark.embed_bench --engine brinicle --dataset mnist-7
 
 **Test Qdrant with GIST dataset:**
 ```bash
-python -m benchmark.main --db qdrant --dataset gist-960 --m 32 --efc 400 --efs 100
+python -m benchmarks.server_single --db qdrant --dataset gist-960 --m 32 --efc 400 --efs 100
 ```
 
 **Test FAISS with Fashion-MNIST:**
 ```bash
-python -m benchmark.embed_bench.py --engine faiss --dataset fashion-mnist-784 --m 16 --efc 200
+python -m benchmarks.inproc_single --engine faiss --dataset fashion-mnist-784 --m 16 --efc 200
 ```
 
 **Run with limited queries (faster testing):**
 ```bash
-python -m benchmark.main --db chroma --dataset sift-128 --max-queries 1000
+python -m benchmarks.server_single --db chroma --dataset sift-128 --max-queries 1000
 ```
 
 ## Resource-Constrained Benchmarking
 
-To test performance under resource constraints, use Docker's resource limitation flags when starting database containers:
-
-**Qdrant (2GB RAM limit):**
 ```bash
-docker run --rm --name qdrant_bench --memory="2g" --cpus="2.0" -p 6333:6333 qdrant/qdrant
-```
-
-**ChromaDB (1GB RAM limit):**
-```bash
-docker run --rm --name chroma_bench --memory="2g" --cpus="2.0" -v ./chroma-data:/data -p 8000:8000 chromadb/chroma
-```
-
-**Milvus (4GB RAM limit):**
-```bash
-docker run --rm --name milvus_bench --memory="2g" --cpus="2.0" -p 19530:19530 milvusdb/milvus:latest
-```
-
-
-
-Then run your benchmarks normally:
-```bash
-python benchmark.main --db brinicle --dataset sift-128
+CPUS=1 MEM=256m bash infra/db.sh up chroma
 ```
 
 ## Output

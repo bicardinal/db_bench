@@ -1,0 +1,32 @@
+{
+    "engine": "brinicle",
+    "dataset": "mnist-784",
+    "tag": "new",
+    "versions": {
+        "faiss": "1.16.0",
+        "hnswlib": "0.10.0rc2"
+    },
+    "lib": {
+        "brinicle_lib": "/home/swan/Desktop/bicardinal/brinicle/brinicle/_brinicle.cpython-314-x86_64-linux-gnu.so",
+        "brinicle_lib_sha256": "19cb35965199"
+    },
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 20.50255531500079,
+        "search_avg_latency": 0.0001396061149801244,
+        "search_p50_latency": 0.00014071270034037297,
+        "search_p95_latency": 0.0001834748848887102,
+        "search_p99_latency": 0.00020289938773203177,
+        "qps": 7163.0344820998025,
+        "search_wall_time": 1.425230988700423,
+        "recall@10": 0.99817
+    }
+}

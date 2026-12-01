@@ -1,0 +1,35 @@
+{
+    "database": "hnswlib",
+    "engine": "hnswlib",
+    "dataset": "mnist-784",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 32,
+    "search_threads": 2,
+    "build_threads": 2,
+    "build_latency": 11.093027324000104,
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 11.093027324000104,
+        "search_avg_latency": 0.004783664010220076,
+        "search_p50_latency": 0.004788984300012089,
+        "search_p95_latency": 0.0060830210201129374,
+        "search_p99_latency": 0.006534195224023279,
+        "qps": 6664.046777727801,
+        "search_wall_time": 1.5008932339999774,
+        "batch_size": 32,
+        "search_threads": 2,
+        "build_threads": 2,
+        "latency_granularity": "per_request_batch",
+        "recall@10": 0.99813
+    }
+}

@@ -1,0 +1,78 @@
+{
+    "database": "brinicle",
+    "dataset": "sift-128",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 1,
+    "concurrency": 8,
+    "qdrant_on_disk": false,
+    "build_latency": 124.38278241800072,
+    "build_mem_peak_mb": 1519.10546875,
+    "build_mem_report_mb": {
+        "raw_peak_mb": 1519.10546875,
+        "working_set_peak_mb": 1030.8203125,
+        "anon_peak_mb": 162.49609375,
+        "file_peak_mb": 1311.97265625,
+        "active_file_peak_mb": 823.6875,
+        "inactive_file_peak_mb": 488.28515625,
+        "kernel_peak_mb": 42.81640625,
+        "slab_peak_mb": 39.32246398925781
+    },
+    "brinicle_njobs": 2,
+    "weaviate_inner_concurrency": null,
+    "environment": {
+        "container": "brinicle_container",
+        "image": "ghcr.io/bicardinal/brinicle:latest",
+        "image_id": "sha256:e3a5f653c1a4a51af1624ce6d7ec2ffeba0e2b7368785ae2d36bfc01f8a2c68c",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 2048.0,
+        "cpuset": null
+    },
+    "engine_info": {},
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 1000000,
+        "dim": 128,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 124.38278241800072,
+        "search_avg_latency": 0.0021065380559872576,
+        "search_p50_latency": 0.0018966485498822295,
+        "search_p95_latency": 0.004126182540057924,
+        "search_p99_latency": 0.005685178156865735,
+        "qps": 3890.30084628155,
+        "search_wall_time": 2.676079711100465,
+        "batch_size": 1,
+        "concurrency": 8,
+        "latency_granularity": "per_query",
+        "recall@10": 0.97007,
+        "build_mem_peak_mb": 1519.10546875,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 1519.10546875,
+            "working_set_peak_mb": 1030.8203125,
+            "anon_peak_mb": 162.49609375,
+            "file_peak_mb": 1311.97265625,
+            "active_file_peak_mb": 823.6875,
+            "inactive_file_peak_mb": 488.28515625,
+            "kernel_peak_mb": 42.81640625,
+            "slab_peak_mb": 39.32246398925781
+        },
+        "search_mem_peak_mb_avg": 843.496484375,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 843.496484375,
+            "working_set_peak_mb": 843.492578125,
+            "anon_peak_mb": 141.49140625,
+            "file_peak_mb": 695.51953125,
+            "active_file_peak_mb": 695.515625,
+            "inactive_file_peak_mb": 0.00390625,
+            "kernel_peak_mb": 3.03046875,
+            "slab_peak_mb": 1.239434051513672
+        }
+    }
+}

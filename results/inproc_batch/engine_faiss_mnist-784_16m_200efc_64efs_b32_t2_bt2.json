@@ -1,0 +1,35 @@
+{
+    "database": "faiss",
+    "engine": "faiss",
+    "dataset": "mnist-784",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 32,
+    "search_threads": 2,
+    "build_threads": 2,
+    "build_latency": 10.72244670100008,
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 10.72244670100008,
+        "search_avg_latency": 0.002288864156870871,
+        "search_p50_latency": 0.0023022801000479377,
+        "search_p95_latency": 0.00254497061996517,
+        "search_p99_latency": 0.0026705390280512805,
+        "qps": 13940.745389659563,
+        "search_wall_time": 0.7175395386001583,
+        "batch_size": 32,
+        "search_threads": 2,
+        "build_threads": 2,
+        "latency_granularity": "per_request_batch",
+        "recall@10": 0.9979799999999999
+    }
+}

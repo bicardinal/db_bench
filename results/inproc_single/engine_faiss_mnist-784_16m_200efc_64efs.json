@@ -1,0 +1,29 @@
+{
+    "engine": "faiss",
+    "dataset": "mnist-784",
+    "tag": "",
+    "versions": {
+        "faiss": "1.16.0",
+        "hnswlib": "0.10.0rc2"
+    },
+    "lib": {},
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 19.45819367600052,
+        "search_avg_latency": 0.0001288961854146328,
+        "search_p50_latency": 0.0001298842997130123,
+        "search_p95_latency": 0.000163987760352029,
+        "search_p99_latency": 0.00018034243884903844,
+        "qps": 7760.0325322308945,
+        "search_wall_time": 1.3031661446999352,
+        "recall@10": 0.99794
+    }
+}

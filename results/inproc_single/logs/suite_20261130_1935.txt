@@ -1,0 +1,33 @@
+[19:35:51] brinicle_old_mnist-784
+ "build_latency": 20.825990020999598,  "search_p99_latency": 0.0002023550835801871,  "qps": 7139.668614802207,  "recall@10": 0.99817
+[19:36:27] brinicle_new_mnist-784
+ "build_latency": 20.50255531500079,  "search_p99_latency": 0.00020289938773203177,  "qps": 7163.0344820998025,  "recall@10": 0.99817
+[19:37:02] faiss_mnist-784
+ "build_latency": 19.45819367600052,  "search_p99_latency": 0.00018034243884903844,  "qps": 7760.0325322308945,  "recall@10": 0.99794
+[19:37:35] hnswlib_mnist-784
+ "build_latency": 19.477522806002526,  "search_p99_latency": 0.00020769651705631985,  "qps": 6987.786597629596,  "recall@10": 0.99813
+[19:38:09] brinicle_old_fashion-mnist-784
+ "build_latency": 16.547911256999214,  "search_p99_latency": 0.00017837401210636018,  "qps": 8121.858572558044,  "recall@10": 0.99781
+[19:38:39] brinicle_new_fashion-mnist-784
+ "build_latency": 16.414274922000914,  "search_p99_latency": 0.00017898049624272974,  "qps": 8025.706490674073,  "recall@10": 0.99781
+[19:39:09] faiss_fashion-mnist-784
+ "build_latency": 15.719532719002018,  "search_p99_latency": 0.0001583817770224414,  "qps": 8574.094973485928,  "recall@10": 0.99733
+[19:39:37] hnswlib_fashion-mnist-784
+ "build_latency": 15.641751876999479,  "search_p99_latency": 0.00018503855806557116,  "qps": 7736.076462938448,  "recall@10": 0.99777
+[19:40:06] brinicle_old_sift-128
+   FAILED (see results/inproc_single/logs/brinicle_old_sift-128.log)
+[19:40:06] brinicle_new_sift-128
+   FAILED (see results/inproc_single/logs/brinicle_new_sift-128.log)
+[19:40:06] faiss_sift-128
+ "build_latency": 265.86675855299836,  "search_p99_latency": 0.00012032283507141985,  "qps": 10621.349315142765,  "recall@10": 0.96747
+[19:44:42] hnswlib_sift-128
+ "build_latency": 215.52339181900243,  "search_p99_latency": 0.00010688872194077705,  "qps": 12125.952853591109,  "recall@10": 0.96379
+[19:48:26] brinicle_old_gist-960
+   FAILED (see results/inproc_single/logs/brinicle_old_gist-960.log)
+[19:48:30] brinicle_new_gist-960
+   FAILED (see results/inproc_single/logs/brinicle_new_gist-960.log)
+[19:48:31] faiss_gist-960
+ "build_latency": 822.1975247639966,  "search_p99_latency": 0.0004799193978069525,  "qps": 2816.4206663794193,  "recall@10": 0.7564
+[20:02:18] hnswlib_gist-960
+ "build_latency": 1072.2993263930002,  "search_p99_latency": 0.0005252591881107947,  "qps": 2588.827323260034,  "recall@10": 0.7556
+[20:20:14] done

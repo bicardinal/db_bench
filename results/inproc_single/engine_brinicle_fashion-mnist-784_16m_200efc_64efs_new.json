@@ -1,0 +1,32 @@
+{
+    "engine": "brinicle",
+    "dataset": "fashion-mnist-784",
+    "tag": "new",
+    "versions": {
+        "faiss": "1.16.0",
+        "hnswlib": "0.10.0rc2"
+    },
+    "lib": {
+        "brinicle_lib": "/home/swan/Desktop/bicardinal/brinicle/brinicle/_brinicle.cpython-314-x86_64-linux-gnu.so",
+        "brinicle_lib_sha256": "19cb35965199"
+    },
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 16.414274922000914,
+        "search_avg_latency": 0.00012460736279699632,
+        "search_p50_latency": 0.00012352740031928988,
+        "search_p95_latency": 0.0001609332455154799,
+        "search_p99_latency": 0.00017898049624272974,
+        "qps": 8025.706490674073,
+        "search_wall_time": 1.272896741500881,
+        "recall@10": 0.99781
+    }
+}

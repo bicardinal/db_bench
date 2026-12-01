@@ -1,0 +1,35 @@
+{
+    "database": "brinicle",
+    "engine": "brinicle",
+    "dataset": "mnist-784",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 32,
+    "search_threads": 2,
+    "build_threads": 2,
+    "build_latency": 11.177205922000212,
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 11.177205922000212,
+        "search_avg_latency": 0.002465522408303409,
+        "search_p50_latency": 0.002480374100196059,
+        "search_p95_latency": 0.002719331039897952,
+        "search_p99_latency": 0.002912979236123646,
+        "qps": 12936.27535062814,
+        "search_wall_time": 0.7730666466999537,
+        "batch_size": 32,
+        "search_threads": 2,
+        "build_threads": 2,
+        "latency_granularity": "per_request_batch",
+        "recall@10": 0.9981600000000002
+    }
+}

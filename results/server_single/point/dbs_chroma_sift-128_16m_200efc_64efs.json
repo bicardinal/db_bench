@@ -1,0 +1,62 @@
+{
+    "database": "chroma",
+    "dataset": "sift-128",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "build_latency": 233.5763800269997,
+    "build_mem_peak_mb": 1826.65234375,
+    "environment": {
+        "container": "chroma_bench",
+        "image": "chromadb/chroma:1.5.9",
+        "image_id": "sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 2048.0,
+        "cpuset": null
+    },
+    "engine_info": {
+        "collection_config": "{'hnsw': {'space': 'l2', 'ef_construction': 200, 'ef_search': 64, 'max_neighbors': 16, 'resize_factor': 1.2, 'sync_threshold': 1000}, 'spann': None, 'embedding_function': <chromadb.api.types.DefaultEmbeddingFunction object at 0x71fd8c07f430>}"
+    },
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 1000000,
+        "dim": 128,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 233.5763800269997,
+        "search_avg_latency": 0.0022803279285726424,
+        "search_p50_latency": 0.002264520900280331,
+        "search_p95_latency": 0.003502197555089878,
+        "search_p99_latency": 0.004024619546975373,
+        "qps": 440.2039548122254,
+        "search_wall_time": 23.216921021899726,
+        "recall@10": 0.96426,
+        "build_mem_peak_mb": 1826.65234375,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 1826.65234375,
+            "working_set_peak_mb": 1029.30078125,
+            "anon_peak_mb": 1001.53515625,
+            "file_peak_mb": 797.3515625,
+            "active_file_peak_mb": 0.00390625,
+            "inactive_file_peak_mb": 797.3515625,
+            "kernel_peak_mb": 26.359375,
+            "slab_peak_mb": 23.9521484375
+        },
+        "search_mem_peak_mb_avg": 1827.3015625,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 1827.3015625,
+            "working_set_peak_mb": 1032.6375,
+            "anon_peak_mb": 1002.20546875,
+            "file_peak_mb": 794.6640625,
+            "active_file_peak_mb": 0.00390625,
+            "inactive_file_peak_mb": 794.6640625,
+            "kernel_peak_mb": 26.4078125,
+            "slab_peak_mb": 23.93966751098633
+        }
+    }
+}

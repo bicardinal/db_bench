@@ -1,0 +1,103 @@
+# One compose file for every server under test, with identical resource limits.
+# Start ONE database at a time (they would otherwise compete for the same cores):
+#
+#   bash infra/db.sh up qdrant          # CPUS=2 MEM=2g by default
+#   CPUS=1 MEM=256m bash infra/db.sh up brinicle
+#   bash infra/db.sh down qdrant
+#
+# Image tags are pinned; override with e.g. QDRANT_IMAGE=qdrant/qdrant:v1.18.2.
+# Limits and image are also written into every result JSON ("environment").
+
+# Host networking: no Docker NAT/bridge in the request path (identical for every DB),
+# and it works with VPN firewalls (e.g. Windscribe) that drop bridge traffic.
+x-limits: &limits
+  network_mode: host
+  cpus: ${CPUS:-2}
+  mem_limit: ${MEM:-2g}
+  memswap_limit: ${MEM:-2g}
+  ulimits:
+    nofile:
+      soft: 1048576
+      hard: 1048576
+
+services:
+  # Official brinicle image (docker pull ghcr.io/bicardinal/brinicle:latest).
+  # For a local build of ../brinicle:  docker build -t brinicle:dev ../brinicle
+  #                                     BRINICLE_IMAGE=brinicle:dev bash infra/db.sh up brinicle
+  # The image runs as uid 10001; run as the host user so the bind mount is writable.
+  brinicle:
+    profiles: ["brinicle"]
+    image: ${BRINICLE_IMAGE:-ghcr.io/bicardinal/brinicle:latest}
+    container_name: brinicle_container
+    <<: *limits
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    stop_grace_period: 600s   # = docker run --stop-timeout 600 (lets a running build finish/flush)
+    environment:
+      BRINICLE_DATA_DIR: /data
+      BRINICLE_PORT: "1984"
+    volumes:
+      - ./volumes/brinicle:/data
+
+  qdrant:
+    profiles: ["qdrant"]
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.18.2}
+    container_name: qdrant_bench
+    <<: *limits
+    environment:
+      QDRANT__LOG_LEVEL: INFO
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__STORAGE__PERFORMANCE__ASYNC_SCORER: "true"
+    volumes:
+      - ./volumes/qdrant:/qdrant/storage
+
+  chroma:
+    profiles: ["chroma"]
+    image: ${CHROMA_IMAGE:-chromadb/chroma:1.5.9}
+    container_name: chroma_bench
+    <<: *limits
+    environment:
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - ./volumes/chroma:/data
+
+  weaviate:
+    profiles: ["weaviate"]
+    image: ${WEAVIATE_IMAGE:-cr.weaviate.io/semitechnologies/weaviate:1.40.8}
+    container_name: weaviate_bench
+    <<: *limits
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    environment:
+      QUERY_DEFAULTS_LIMIT: "25"
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none
+      ENABLE_MODULES: ""
+      CLUSTER_HOSTNAME: node1
+      ASYNC_INDEXING: "false"      # synchronous HNSW inserts => build time includes indexing
+      DISABLE_TELEMETRY: "true"
+      # Weaviate turns read-only when the HOST disk passes 90% (default), even if it has room;
+      # raise the guard so a nearly full benchmark machine does not silently reject inserts.
+      DISK_USE_WARNING_PERCENTAGE: "98"
+      DISK_USE_READONLY_PERCENTAGE: "99"
+    volumes:
+      - ./volumes/weaviate:/var/lib/weaviate
+
+  # Milvus standalone with embedded etcd and local storage (same as Milvus'
+  # standalone_embed.sh), so everything Milvus needs runs inside the limited container.
+  milvus:
+    profiles: ["milvus"]
+    image: ${MILVUS_IMAGE:-milvusdb/milvus:v2.6.27}
+    container_name: milvus-standalone
+    <<: *limits
+    command: ["milvus", "run", "standalone"]
+    security_opt: ["seccomp:unconfined"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+    volumes:
+      - ./volumes/milvus:/var/lib/milvus
+      - ./milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml
+      - ./milvus/user.yaml:/milvus/configs/user.yaml

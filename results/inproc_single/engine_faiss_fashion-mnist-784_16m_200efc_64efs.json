@@ -1,0 +1,29 @@
+{
+    "engine": "faiss",
+    "dataset": "fashion-mnist-784",
+    "tag": "",
+    "versions": {
+        "faiss": "1.16.0",
+        "hnswlib": "0.10.0rc2"
+    },
+    "lib": {},
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 15.719532719002018,
+        "search_avg_latency": 0.00011663161409647727,
+        "search_p50_latency": 0.00011596069980441825,
+        "search_p95_latency": 0.0001451492956766742,
+        "search_p99_latency": 0.0001583817770224414,
+        "qps": 8574.094973485928,
+        "search_wall_time": 1.1798504649996175,
+        "recall@10": 0.99733
+    }
+}

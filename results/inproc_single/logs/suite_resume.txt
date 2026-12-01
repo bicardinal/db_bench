@@ -1,0 +1,13 @@
+[20:20:29] brinicle_old_sift-128
+ "build_latency": 242.48429791099989,  "search_p99_latency": 0.00012098951161169679,  "qps": 11234.03590480535,  "recall@10": 0.97004
+[20:24:43] brinicle_new_sift-128
+ "build_latency": 239.2101448450012,  "search_p99_latency": 0.00011708590788475705,  "qps": 11211.557299890936,  "recall@10": 0.97004
+[20:28:53] faiss_sift-128: exists, skipping (results/inproc_single/engine_faiss_sift-128_16m_200efc_64efs.json)
+[20:28:53] hnswlib_sift-128: exists, skipping (results/inproc_single/engine_hnswlib_sift-128_16m_200efc_64efs.json)
+[20:28:53] brinicle_old_gist-960
+   FAILED (see results/inproc_single/logs/brinicle_old_gist-960.log)
+[20:28:54] brinicle_new_gist-960
+   FAILED (see results/inproc_single/logs/brinicle_new_gist-960.log)
+[20:28:55] faiss_gist-960: exists, skipping (results/inproc_single/engine_faiss_gist-960_16m_200efc_64efs.json)
+[20:28:55] hnswlib_gist-960: exists, skipping (results/inproc_single/engine_hnswlib_gist-960_16m_200efc_64efs.json)
+[20:28:55] done

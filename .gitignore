@@ -211,3 +211,13 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# benchmark artifacts
+results/.lancedb/
+*_index.*
+*.ingest.tmp.*
+infra/volumes/
+!__init__.py
+# previously git-ignored as _insert_bench.py / _scratch_pad.py
+benchmarks/experimental/
+results/.brinicle_index/
