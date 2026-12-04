@@ -52,6 +52,8 @@ def container_info(name: str):
 			"cpus_limit": cpus,
 			"mem_limit_mb": mem / (1024 * 1024) if mem else None,
 			"cpuset": hc.get("CpusetCpus") or None,
+			"container_id": c.get("Id"),
+			"started_at": c.get("State", {}).get("StartedAt"),
 		}
 	except Exception as e:
 		return {"container": name, "error": str(e)}
@@ -99,3 +101,53 @@ def wait_qdrant_indexed(client, name, expected_points=None, poll_s=0.5, timeout_
 			print(f"[qdrant] wait_indexed: timeout (status={status}, indexed={indexed}/{points})")
 			return info
 		time.sleep(poll_s)
+
+
+# --- Build once, search many -------------------------------------------------
+# server_single builds the index and writes a build record; server_batch --reuse-index
+# searches that same index (same running container) and reports the recorded build.
+
+def build_record_path(args):
+	from common.datasets import RESULTS_DIR
+	name = f"{args.db}_{args.dataset}_{args.m}m_{args.efc}efc"
+	if getattr(args, "delete", False):
+		name += "_delete"
+	if getattr(args, "tag", ""):
+		name += f"_{args.tag}"
+	return RESULTS_DIR / "builds" / f"{name}.json"
+
+
+def save_build_record(args, env_info, build_latency, build_peak_mb, build_mem_report):
+	path = build_record_path(args)
+	path.parent.mkdir(parents=True, exist_ok=True)
+	rec = {
+		"database": args.db, "dataset": args.dataset, "m": args.m,
+		"ef_construction": args.efc, "ef_search": args.efs,
+		"delete": bool(getattr(args, "delete", False)),
+		"build_latency": build_latency,
+		"build_mem_peak_mb": build_peak_mb,
+		"build_mem_report_mb": build_mem_report,
+		"engine_info": args.engine_info,
+		"environment": env_info,
+	}
+	with open(path, "w") as f:
+		json.dump(rec, f, indent=4)
+	print(f"[build] record saved to {path}")
+
+
+def load_build_record(args, env_info):
+	"""Return the record of the index currently in the container, or raise."""
+	path = build_record_path(args)
+	if not path.exists():
+		raise RuntimeError(f"--reuse-index: no build record at {path}; run server_single first")
+	rec = json.load(open(path))
+	built_in = rec.get("environment", {}).get("container_id")
+	if not built_in or built_in != env_info.get("container_id"):
+		raise RuntimeError(
+			f"--reuse-index: {path} was built in container {str(built_in)[:12]}, "
+			f"but {env_info.get('container')} is now {str(env_info.get('container_id'))[:12]}"
+		)
+	if rec.get("ef_search") != args.efs:
+		raise RuntimeError(f"--reuse-index: index built with efs={rec.get('ef_search')}, asked for {args.efs}")
+	print(f"[build] reusing index from {path} (built in {rec['build_latency']:.3f}s)")
+	return rec

@@ -28,6 +28,7 @@ from weaviate.util import generate_uuid5
 from qdrant_client.models import Distance, VectorParams, HnswConfigDiff, SearchParams
 from qdrant_client import QdrantClient, models
 from common.runtime import (
+    load_build_record,
     container_name_for, container_info, start_monitor, exact_ground_truth,
     delete_cutoff, wait_qdrant_indexed,
 )
@@ -322,12 +323,11 @@ def run_benchmark_chroma_build(X, args):
     collection = create_chroma_collection(client, args)
     ids = [str(i) for i in range(X.shape[0])]
     batch_size = 4096
-    embeddings = X.tolist()
     t0 = time.perf_counter()
 
     for i in range(0, len(ids), batch_size):
         batch_ids = ids[i:i + batch_size]
-        batch_embeddings = embeddings[i:i + batch_size]
+        batch_embeddings = X[i:i + batch_size].tolist()
         collection.add(
             ids=batch_ids,
             embeddings=batch_embeddings
@@ -369,7 +369,6 @@ def run_benchmark_weaviate_build(X, args):
     print(f"[build] Creating Weaviate(M={args.m}, efc={args.efc}, efs={args.efs})")
     client = weaviate.connect_to_local()
     n = X.shape[0]
-    X = X.tolist()
     try:
         if client.collections.exists("Bench"):
             client.collections.delete("Bench")
@@ -393,7 +392,7 @@ def run_benchmark_weaviate_build(X, args):
             for i in range(n):
                 batch.add_object(
                     properties={"original_id": i},
-                    vector=X[i],
+                    vector=X[i].tolist(),
                     uuid=generate_uuid5(i)
                 )
 
@@ -587,6 +586,8 @@ def main():
                    help="In-flight single queries per Weaviate request batch (it has no multi-query API). "
                         "Match the container's CPU limit.")
     p.add_argument("--trials", type=int, default=10, help="Search repetitions to average")
+    p.add_argument("--reuse-index", action="store_true",
+                   help="Skip the build and search the index server_single built in the running container")
     args = p.parse_args()
 
     dataset_config = DATASETS[args.dataset]
@@ -616,14 +617,24 @@ def main():
     env_info = container_info(container_name)
     print(f"[env] {env_info}")
 
-    mon = start_monitor(container_name)
-    build_latency = build_fn(X, args)
-    build_peak_mb = None
-    build_mem_report = None
-    if mon:
-        mon.stop()
-        build_peak_mb = mon.peak_bytes / (1024 * 1024)
-        build_mem_report = mon.peak_report_mb()
+    if args.reuse_index:
+        # Search the index server_single built in this same container (no rebuild).
+        rec = load_build_record(args, env_info)
+        build_latency = rec["build_latency"]
+        build_peak_mb = rec["build_mem_peak_mb"]
+        build_mem_report = rec["build_mem_report_mb"]
+        args.engine_info = rec.get("engine_info") or {}
+        if args.delete:
+            raise RuntimeError("--reuse-index with --delete is not supported")
+    else:
+        mon = start_monitor(container_name)
+        build_latency = build_fn(X, args)
+        build_peak_mb = None
+        build_mem_report = None
+        if mon:
+            mon.stop()
+            build_peak_mb = mon.peak_bytes / (1024 * 1024)
+            build_mem_report = mon.peak_report_mb()
 
     N, dim = X.shape[0], X.shape[1]
     if args.delete:
@@ -696,6 +707,7 @@ def main():
         "concurrency": args.concurrency,
         "qdrant_on_disk": args.qdrant_on_disk,
         "build_latency": build_latency,
+        "index_reused": bool(args.reuse_index),
         "build_mem_peak_mb": build_peak_mb,
         "build_mem_report_mb": build_mem_report,
         "brinicle_njobs": args.brinicle_njobs if args.db == "brinicle" else None,

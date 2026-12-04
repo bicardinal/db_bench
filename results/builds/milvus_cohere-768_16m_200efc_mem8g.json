@@ -1,0 +1,37 @@
+{
+    "database": "milvus",
+    "dataset": "cohere-768",
+    "m": 16,
+    "ef_construction": 200,
+    "ef_search": 64,
+    "delete": false,
+    "build_latency": 825.8749516419998,
+    "build_mem_peak_mb": 8192.25,
+    "build_mem_report_mb": {
+        "raw_peak_mb": 8192.25,
+        "working_set_peak_mb": 5625.578125,
+        "anon_peak_mb": 5287.42578125,
+        "file_peak_mb": 6629.640625,
+        "active_file_peak_mb": 246.16015625,
+        "inactive_file_peak_mb": 6383.484375,
+        "kernel_peak_mb": 194.26953125,
+        "slab_peak_mb": 189.16239166259766
+    },
+    "engine_info": {
+        "segments_count": 2,
+        "segment_rows": [
+            555920,
+            444080
+        ]
+    },
+    "environment": {
+        "container": "milvus-standalone",
+        "image": "milvusdb/milvus:v2.6.27",
+        "image_id": "sha256:396499822afda0f4cc95190df016370a73e6c977fd9a4e71db23d5d21ab178da",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 8192.0,
+        "cpuset": null,
+        "container_id": "7ddd31681737c1fd103d11f8fcc826ac87d38422d86eaac0405947f074beb86b",
+        "started_at": "2026-12-04T17:23:57.339799385Z"
+    }
+}

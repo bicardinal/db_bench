@@ -1,0 +1,80 @@
+{
+    "database": "chroma",
+    "dataset": "cohere-768",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 1,
+    "concurrency": 8,
+    "qdrant_on_disk": false,
+    "build_latency": 709.5639631440001,
+    "build_mem_peak_mb": 6936.74609375,
+    "build_mem_report_mb": {
+        "raw_peak_mb": 6936.74609375,
+        "working_set_peak_mb": 3688.61328125,
+        "anon_peak_mb": 3582.83984375,
+        "file_peak_mb": 3248.18359375,
+        "active_file_peak_mb": 0.00390625,
+        "inactive_file_peak_mb": 3248.15234375,
+        "kernel_peak_mb": 104.04296875,
+        "slab_peak_mb": 96.58358001708984
+    },
+    "brinicle_njobs": null,
+    "weaviate_inner_concurrency": null,
+    "environment": {
+        "container": "chroma_bench",
+        "image": "chromadb/chroma:1.5.9",
+        "image_id": "sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 8192.0,
+        "cpuset": null
+    },
+    "engine_info": {
+        "collection_config": "{'hnsw': {'space': 'l2', 'ef_construction': 200, 'ef_search': 64, 'max_neighbors': 16, 'resize_factor': 1.2, 'sync_threshold': 1000}, 'spann': None, 'embedding_function': <chromadb.api.types.DefaultEmbeddingFunction object at 0x7c2d1c2afcf0>}"
+    },
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 1000000,
+        "dim": 768,
+        "queries": 1000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 709.5639631440001,
+        "search_avg_latency": 0.00837387429380224,
+        "search_p50_latency": 0.007771017649952227,
+        "search_p95_latency": 0.012567393779941084,
+        "search_p99_latency": 0.015436606895018936,
+        "qps": 969.796419661128,
+        "search_wall_time": 1.0651509800000896,
+        "batch_size": 1,
+        "concurrency": 8,
+        "latency_granularity": "per_query",
+        "recall@10": 0.9478000000000002,
+        "build_mem_peak_mb": 6936.74609375,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 6936.74609375,
+            "working_set_peak_mb": 3688.61328125,
+            "anon_peak_mb": 3582.83984375,
+            "file_peak_mb": 3248.18359375,
+            "active_file_peak_mb": 0.00390625,
+            "inactive_file_peak_mb": 3248.15234375,
+            "kernel_peak_mb": 104.04296875,
+            "slab_peak_mb": 96.58358001708984
+        },
+        "search_mem_peak_mb_avg": 6942.728515625,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 6942.728515625,
+            "working_set_peak_mb": 3692.802734375,
+            "anon_peak_mb": 3585.273046875,
+            "file_peak_mb": 3249.929296875,
+            "active_file_peak_mb": 0.00390625,
+            "inactive_file_peak_mb": 3249.929296875,
+            "kernel_peak_mb": 104.4875,
+            "slab_peak_mb": 96.98375015258789
+        }
+    }
+}

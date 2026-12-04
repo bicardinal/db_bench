@@ -1,0 +1,87 @@
+{
+    "database": "milvus",
+    "dataset": "cohere-768",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "batch_size": 1,
+    "concurrency": 8,
+    "qdrant_on_disk": false,
+    "build_latency": 825.8749516419998,
+    "index_reused": true,
+    "build_mem_peak_mb": 8192.25,
+    "build_mem_report_mb": {
+        "raw_peak_mb": 8192.25,
+        "working_set_peak_mb": 5625.578125,
+        "anon_peak_mb": 5287.42578125,
+        "file_peak_mb": 6629.640625,
+        "active_file_peak_mb": 246.16015625,
+        "inactive_file_peak_mb": 6383.484375,
+        "kernel_peak_mb": 194.26953125,
+        "slab_peak_mb": 189.16239166259766
+    },
+    "brinicle_njobs": null,
+    "weaviate_inner_concurrency": null,
+    "environment": {
+        "container": "milvus-standalone",
+        "image": "milvusdb/milvus:v2.6.27",
+        "image_id": "sha256:396499822afda0f4cc95190df016370a73e6c977fd9a4e71db23d5d21ab178da",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 8192.0,
+        "cpuset": null,
+        "container_id": "7ddd31681737c1fd103d11f8fcc826ac87d38422d86eaac0405947f074beb86b",
+        "started_at": "2026-12-04T17:23:57.339799385Z"
+    },
+    "engine_info": {
+        "segments_count": 2,
+        "segment_rows": [
+            555920,
+            444080
+        ]
+    },
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 1000000,
+        "dim": 768,
+        "queries": 1000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 825.8749516419998,
+        "search_avg_latency": 0.010370266556999831,
+        "search_p50_latency": 0.006123173050036712,
+        "search_p95_latency": 0.04646976706982511,
+        "search_p99_latency": 0.06070845197218659,
+        "qps": 762.0712663380119,
+        "search_wall_time": 1.3182090233000054,
+        "batch_size": 1,
+        "concurrency": 8,
+        "latency_granularity": "per_query",
+        "recall@10": 0.9528999999999999,
+        "build_mem_peak_mb": 8192.25,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 8192.25,
+            "working_set_peak_mb": 5625.578125,
+            "anon_peak_mb": 5287.42578125,
+            "file_peak_mb": 6629.640625,
+            "active_file_peak_mb": 246.16015625,
+            "inactive_file_peak_mb": 6383.484375,
+            "kernel_peak_mb": 194.26953125,
+            "slab_peak_mb": 189.16239166259766
+        },
+        "search_mem_peak_mb_avg": 7139.15390625,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 7139.15390625,
+            "working_set_peak_mb": 715.5015625,
+            "anon_peak_mb": 264.843359375,
+            "file_peak_mb": 6670.9515625,
+            "active_file_peak_mb": 247.294921875,
+            "inactive_file_peak_mb": 6423.65234375,
+            "kernel_peak_mb": 200.482421875,
+            "slab_peak_mb": 189.20890197753906
+        }
+    }
+}

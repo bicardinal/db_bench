@@ -27,6 +27,18 @@ DATASETS = {
 		"url": "https://ann-benchmarks.com/gist-960-euclidean.hdf5",
 		"filename": "gist-960-euclidean.hdf5",
 	},
+	# Cosine datasets, L2-normalised (L2 order == cosine order); built locally by
+	# tools/prepare_datasets.py, so they have no download URL.
+	"glove-100": {
+		"url": None,
+		"filename": "glove-100-angular-normalized.hdf5",
+		"prepare": "python tools/prepare_datasets.py glove-100",
+	},
+	"cohere-768": {
+		"url": None,
+		"filename": "cohere-768-1m-normalized.hdf5",
+		"prepare": "python tools/prepare_datasets.py cohere-768",
+	},
 }
 
 DEFAULT_DATA_DIR = Path("./data")
@@ -40,6 +52,10 @@ def download_if_needed(url: str, dst_path: Path):
 	if dst_path.exists():
 		print(f"[download] Found existing: {dst_path}")
 		return
+	if not url:
+		cmd = next((c["prepare"] for c in DATASETS.values()
+		            if c["filename"] == dst_path.name and c.get("prepare")), None)
+		raise FileNotFoundError(f"{dst_path} is missing" + (f"; create it with: {cmd}" if cmd else ""))
 	print(f"[download] Downloading {url} -> {dst_path}")
 	tmp = dst_path.with_suffix(".part")
 	urllib.request.urlretrieve(url, tmp)

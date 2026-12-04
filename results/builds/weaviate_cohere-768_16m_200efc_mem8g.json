@@ -1,0 +1,33 @@
+{
+    "database": "weaviate",
+    "dataset": "cohere-768",
+    "m": 16,
+    "ef_construction": 200,
+    "ef_search": 64,
+    "delete": false,
+    "build_latency": 618.1247936579998,
+    "build_mem_peak_mb": 8193.5703125,
+    "build_mem_report_mb": {
+        "raw_peak_mb": 8193.5703125,
+        "working_set_peak_mb": 8173.93359375,
+        "anon_peak_mb": 6705.98828125,
+        "file_peak_mb": 3277.59375,
+        "active_file_peak_mb": 2071.55859375,
+        "inactive_file_peak_mb": 3277.125,
+        "kernel_peak_mb": 102.09765625,
+        "slab_peak_mb": 90.84758758544922
+    },
+    "engine_info": {
+        "failed_objects": 0
+    },
+    "environment": {
+        "container": "weaviate_bench",
+        "image": "cr.weaviate.io/semitechnologies/weaviate:1.40.8",
+        "image_id": "sha256:eafe08f9f61a38a735d339da0159da51f1188ad19216602a0b8e200096abe118",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 8192.0,
+        "cpuset": null,
+        "container_id": "922d9dacd1d24fc5a6f409cfbe3dcdcae2cd6908c0563f3f2b3585f6aa59b4a2",
+        "started_at": "2026-12-04T17:12:40.586546331Z"
+    }
+}

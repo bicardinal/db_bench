@@ -1,0 +1,62 @@
+{
+    "database": "weaviate",
+    "dataset": "mnist-784",
+    "m": 16,
+    "ef_search": 64,
+    "ef_construction": 200,
+    "build_latency": 15.43194887699974,
+    "build_mem_peak_mb": 953.4296875,
+    "environment": {
+        "container": "weaviate_bench",
+        "image": "cr.weaviate.io/semitechnologies/weaviate:1.40.8",
+        "image_id": "sha256:eafe08f9f61a38a735d339da0159da51f1188ad19216602a0b8e200096abe118",
+        "cpus_limit": 2.0,
+        "mem_limit_mb": 2048.0,
+        "cpuset": null
+    },
+    "engine_info": {
+        "failed_objects": 0
+    },
+    "ground_truth": "dataset",
+    "results": {
+        "vectors": 60000,
+        "dim": 784,
+        "queries": 10000,
+        "params": {
+            "M": 16,
+            "ef_construction": 200,
+            "ef_search": 64,
+            "seed": 123
+        },
+        "build_latency": 15.43194887699974,
+        "search_avg_latency": 0.0010515087097193098,
+        "search_p50_latency": 0.0010477022497980214,
+        "search_p95_latency": 0.0016255905700290891,
+        "search_p99_latency": 0.0019589802340087776,
+        "qps": 962.5567007292277,
+        "search_wall_time": 10.774361539700113,
+        "recall@10": 0.9983199999999999,
+        "build_mem_peak_mb": 953.4296875,
+        "build_mem_report_mb": {
+            "raw_peak_mb": 953.4296875,
+            "working_set_peak_mb": 652.66015625,
+            "anon_peak_mb": 561.20703125,
+            "file_peak_mb": 414.23046875,
+            "active_file_peak_mb": 79.2109375,
+            "inactive_file_peak_mb": 334.921875,
+            "kernel_peak_mb": 11.98046875,
+            "slab_peak_mb": 10.210830688476562
+        },
+        "search_mem_peak_mb_avg": 908.1546875,
+        "search_mem_report_mb_avg": {
+            "raw_peak_mb": 908.1546875,
+            "working_set_peak_mb": 661.728515625,
+            "anon_peak_mb": 569.78125,
+            "file_peak_mb": 334.6484375,
+            "active_file_peak_mb": 79.49609375,
+            "inactive_file_peak_mb": 255.1640625,
+            "kernel_peak_mb": 9.819140625,
+            "slab_peak_mb": 7.812776184082031
+        }
+    }
+}

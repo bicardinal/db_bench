@@ -31,6 +31,7 @@ from weaviate.util import generate_uuid5
 from qdrant_client.models import Distance, VectorParams, HnswConfigDiff, SearchParams
 from qdrant_client import QdrantClient, models
 from common.runtime import (
+	save_build_record,
 	container_name_for, container_info, start_monitor, exact_ground_truth,
 	delete_cutoff, wait_qdrant_indexed,
 )
@@ -296,12 +297,11 @@ def run_benchmark_chroma_build(X, args):
 	collection = create_chroma_collection(client, args)
 	ids = [str(i) for i in range(X.shape[0])]
 	batch_size = 4096
-	embeddings = X.tolist()
 	t0 = time.perf_counter()
 
 	for i in range(0, len(ids), batch_size):
 		batch_ids = ids[i:i + batch_size]
-		batch_embeddings = embeddings[i:i + batch_size]
+		batch_embeddings = X[i:i + batch_size].tolist()
 		collection.add(
 			ids=batch_ids,
 			embeddings=batch_embeddings
@@ -398,7 +398,6 @@ def run_benchmark_weaviate_build(X, args):
 	print(f"[build] Creating Weaviate(M={args.m}, efc={args.efc}, efs={args.efs})")
 	client = weaviate.connect_to_local()
 	n = X.shape[0]
-	X = X.tolist()
 	try:
 		if client.collections.exists("Bench"):
 			client.collections.delete("Bench")
@@ -422,7 +421,7 @@ def run_benchmark_weaviate_build(X, args):
 			for i in range(n):
 				batch.add_object(
 					properties={"original_id": i},
-					vector=X[i],
+					vector=X[i].tolist(),
 					uuid=generate_uuid5(i)
 				)
 
@@ -833,6 +832,8 @@ def main():
 		mon.stop()
 		build_peak_mb = mon.peak_bytes / (1024 * 1024)
 		build_mem_report = mon.peak_report_mb()
+	if args.db != "lancedb":
+		save_build_record(args, env_info, build_latency, build_peak_mb, build_mem_report)
 
 	N, dim = X.shape[0], X.shape[1]
 	if args.delete:
